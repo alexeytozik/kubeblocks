@@ -666,6 +666,11 @@ var _ = Describe("OpsRequest Controller", func() {
 		}
 
 		mockCompRunning := func(replicas int32, reCreatePod bool) {
+			// to wait the changes of the cluster, such as a restart, to be applied to the component
+			Eventually(testapps.CheckObj(&testCtx, clusterKey, func(g Gomega, cluster *appsv1.Cluster) {
+				g.Expect(cluster.Generation).Should(Equal(cluster.Status.ObservedGeneration))
+			})).Should(Succeed())
+
 			// to wait the component object becomes stable
 			compKey := types.NamespacedName{
 				Namespace: clusterKey.Namespace,
